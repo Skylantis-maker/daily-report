@@ -1,0 +1,23 @@
+# Local databases & user data (NEVER commit!)
+daily_report.db
+daily_report.db-wal
+daily_report.db-shm
+Data/*
+!Data/.gitkeep
+
+# Personal secrets, templates & presets
+.workbench_secret.json
+.workbench_templates.json
+.workbench_presets.json
+
+# Build artifacts & local binaries
+__pycache__/
+*.py[cod]
+.venv/
+.build_venv/
+build/
+dist/
+Output/
+release/
+mac_ocr
+.DS_Store

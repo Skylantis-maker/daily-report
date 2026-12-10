@@ -1,0 +1,2861 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日报工作台 · 智能表格与数据分析</title>
+<style>
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-subtle: #f5f5f7;
+  --surface-elevated: #fafafc;
+  --surface-accent: rgba(0, 113, 227, 0.08);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: #d2d2d7;
+  --text: #1d1d1f;
+  --text-muted: #6e6e73;
+  --text-tertiary: #86868b;
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --link: #0066cc;
+  --success: #1d8348;
+  --success-bg: #eaf8ef;
+  --danger: #d70015;
+  --danger-bg: #fff1f0;
+  --warn-bg: #fff8eb;
+  --warn-text: #9a5200;
+  --info-bg: rgba(0, 113, 227, 0.08);
+  --info-text: #0066cc;
+  --radius: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 980px;
+  --shadow: 0 2px 18px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.025);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); }
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Apple.com Frosted Glass Top Bar */
+.topbar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 10px 28px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2c2c2e 0%, #1d1d1f 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 500;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(0, 0, 0, 0.035);
+  color: var(--text-muted);
+}
+.status-pill[data-state="online"] {
+  background: var(--success-bg);
+  border-color: rgba(29, 131, 72, 0.16);
+  color: var(--success);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a1a1a6;
+}
+.status-pill[data-state="online"] .dot {
+  background: #28a745;
+  box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.18);
+}
+
+/* Main Container & Editorial Hero */
+main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 28px 28px 56px;
+}
+.hero {
+  margin: 0 0 26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+}
+.hero-title span {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.hero-sub {
+  margin: 6px 0 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  letter-spacing: -0.005em;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(330px, 396px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius);
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.card h2 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Apple Pill Buttons & Interactive Controls */
+button, input, select, textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+button {
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  min-height: 38px;
+  background: #f5f5f7;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease), box-shadow 0.18s var(--ease);
+}
+button:hover:not(:disabled) {
+  background: #e8e8ed;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+button.primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 113, 227, 0.24);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.28);
+}
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--link);
+  padding: 6px 12px;
+  min-height: 32px;
+}
+button.ghost:hover:not(:disabled) {
+  background: rgba(0, 113, 227, 0.08);
+  border-color: transparent;
+  color: var(--primary);
+}
+button.danger-text {
+  color: var(--danger);
+  background: transparent;
+  border-color: transparent;
+}
+button.danger-text:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+button.sm {
+  padding: 5px 12px;
+  min-height: 30px;
+  font-size: 0.81rem;
+}
+button.full {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.92rem;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.table-wrapper:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.26);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-end: 14px;
+}
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+input[type="text"],
+input[type="password"],
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.94rem;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.16);
+  outline: none;
+}
+textarea {
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.6;
+}
+textarea::placeholder,
+input::placeholder {
+  color: var(--text-tertiary);
+}
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: var(--danger);
+}
+.hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Apple Segmented Control */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: #e8e8ed;
+  border-radius: 12px;
+  margin-block-end: 18px;
+}
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tab-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--text);
+}
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(0, 113, 227, 0.12);
+  color: var(--primary);
+}
+.count-badge.warn {
+  background: rgba(255, 149, 0, 0.16);
+  color: var(--warn-text);
+}
+
+.toolbar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-block-end: 14px;
+}
+.upload-box {
+  border: 1.5px dashed #d2d2d7;
+  border-radius: 16px;
+  padding: 16px 14px;
+  background: var(--surface-elevated);
+  text-align: center;
+  margin-block-end: 14px;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.upload-box.dragover {
+  background: rgba(0, 113, 227, 0.06);
+  border-color: var(--primary);
+}
+.upload-box p {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.item-card {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.item-card:hover {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: #ffffff;
+}
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.item-title {
+  font-weight: 600;
+  font-size: 0.89rem;
+  color: var(--text);
+  word-break: break-word;
+  letter-spacing: -0.01em;
+}
+.item-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tag {
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+}
+.tag.new {
+  background: var(--warn-bg);
+  border-color: rgba(154, 82, 0, 0.2);
+  color: var(--warn-text);
+  font-weight: 600;
+}
+.tag.layout {
+  background: var(--info-bg);
+  border-color: rgba(0, 113, 227, 0.16);
+  color: var(--info-text);
+}
+.tag.num {
+  border-color: rgba(29, 131, 72, 0.2);
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.file-group {
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  overflow: hidden;
+}
+.file-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f5f5f7;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.file-group-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.sheet-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+}
+.sheet-check input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+}
+.select-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 8px;
+  font-size: 0.82rem;
+}
+.issue-box {
+  margin-block-start: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--warn-bg);
+  border: 1px solid rgba(154, 82, 0, 0.16);
+  color: var(--warn-text);
+  font-size: 0.84rem;
+}
+.side-details {
+  margin-block-start: 16px;
+  padding-block-start: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  font-size: 0.84rem;
+}
+.side-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Main Analysis Area */
+.main-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.demand-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block-end: 16px;
+}
+.scope-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.scope-select select {
+  width: auto;
+  min-width: 175px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: #f5f5f7;
+  border-color: rgba(0, 0, 0, 0.08);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.ref-zone {
+  border: 1.5px dashed #d2d2d7;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--surface-elevated);
+  margin-block-end: 16px;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.ref-zone.dragover {
+  background: rgba(0, 113, 227, 0.06);
+  border-color: var(--primary);
+}
+.ref-zone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.ref-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ref-item[data-active="true"] {
+  border-color: rgba(0, 113, 227, 0.35);
+  background: rgba(0, 113, 227, 0.035);
+}
+.ref-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.ref-item-left input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 16px;
+}
+.chip {
+  font-size: 0.82rem;
+  padding: 6px 13px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  background: #f5f5f7;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--text);
+  text-align: left;
+}
+.chip:hover:not(:disabled) {
+  background: rgba(0, 113, 227, 0.09);
+  border-color: rgba(0, 113, 227, 0.2);
+  color: var(--primary);
+}
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+.inline-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+.presets-bar {
+  margin-block-start: 16px;
+  padding-block-start: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.preset-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-pill);
+  background: #f5f5f7;
+  overflow: hidden;
+}
+.preset-pill button {
+  border: 0;
+  border-radius: 0;
+  min-height: 30px;
+  padding: 4px 11px;
+  font-size: 0.82rem;
+  background: transparent;
+}
+.preset-pill .preset-del {
+  color: var(--text-tertiary);
+  border-inline-start: 1px solid rgba(0, 0, 0, 0.07);
+  padding: 4px 9px;
+}
+.preset-pill .preset-del:hover {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.status-banner {
+  min-height: 22px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-block-start: 12px;
+}
+.status-banner[data-tone="error"] {
+  color: var(--danger);
+  background: var(--danger-bg);
+  padding: 11px 14px;
+  border-radius: 12px;
+}
+
+/* Report Result Card (Apple Bento Presentation) */
+.results-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.report-card {
+  background: var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-block-end: 18px;
+}
+.report-title {
+  margin: 0 0 6px;
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.report-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: rgba(0, 113, 227, 0.1);
+  color: var(--primary);
+}
+.mode-badge[data-mode="offline"] {
+  background: #ebebf0;
+  color: var(--text-muted);
+}
+
+.summary-box {
+  background: linear-gradient(180deg, #f4f8ff 0%, #f5f5f7 100%);
+  border: 1px solid rgba(0, 113, 227, 0.12);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-block-end: 20px;
+}
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 10px;
+}
+.summary-top h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+.summary-headline {
+  margin: 0 0 14px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.summary-block h4 {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.summary-block ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 0.9rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Responsive Data Table (Apple Clean Hairlines + modern-web-guidance: responsive-table) */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(480px, 65vh);
+  container-type: inline-size;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+.data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+.data-table th,
+.data-table td {
+  padding: 11px 15px;
+  border-bottom: 1px solid #ebebef;
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table thead th {
+  background: #f5f5f7;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  border-bottom: 1px solid #e2e2e7;
+}
+.data-table thead th button.sort-btn {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  color: inherit;
+}
+.data-table thead th button.sort-btn:hover {
+  color: var(--text);
+}
+.data-table thead th button.sort-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.data-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--text);
+  border-right: 1px solid #f0f0f4;
+}
+.data-table tbody tr:hover td,
+.data-table tbody tr:hover th {
+  background: #f8f8fa;
+}
+.data-table td.num,
+.data-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (width < 520px) {
+  .data-table,
+  .data-table thead,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tr {
+    margin-block-end: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .data-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f5f5f7;
+    border-right: 0;
+    white-space: normal;
+  }
+  .data-table tbody td {
+    border-right: 0;
+    white-space: normal;
+    text-align: left;
+  }
+  .data-table tbody td::before {
+    content: var(--col-label) "：";
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}
+
+.report-details {
+  margin-block-start: 16px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.report-details summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--link);
+}
+.code-block {
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  overflow: auto;
+  font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.81rem;
+  line-height: 1.55;
+}
+.empty-state {
+  text-align: center;
+  padding: 56px 28px;
+  color: var(--text-muted);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.empty-state h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.empty-state p {
+  max-width: 540px;
+  margin: 0 auto;
+  font-size: 0.92rem;
+}
+
+/* Native Modal Dialogs (macOS Sequoia Sheet + modern-web-guidance: dialog) */
+dialog {
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: min(92vw, 520px);
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+dialog#previewDialog,
+dialog#ingestDialog {
+  max-width: min(95vw, 980px);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+.dialog-header h1 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.dialog-body {
+  padding: 20px 24px;
+  overflow: auto;
+  max-height: 74vh;
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  background: var(--surface-elevated);
+}
+.password-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* Ingestion Plan Review Cards */
+.plan-card {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-block-end: 14px;
+  background: var(--surface-elevated);
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.map-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  background: var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.map-table th, .map-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #ebebef;
+  text-align: left;
+}
+.map-table th {
+  background: #f5f5f7;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.map-table input[type="text"] {
+  padding: 5px 9px;
+  font-size: 0.83rem;
+  border-radius: 8px;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding: 18px 16px 40px;
+  }
+  .topbar-inner {
+    padding: 10px 16px;
+  }
+  .card, .report-card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="5" height="5" rx="1.4" fill="currentColor"/>
+          <rect x="9" y="2" width="5" height="5" rx="1.4" fill="currentColor" opacity="0.55"/>
+          <rect x="2" y="9" width="5" height="5" rx="1.4" fill="currentColor" opacity="0.55"/>
+          <rect x="9" y="9" width="5" height="5" rx="1.4" fill="currentColor"/>
+        </svg>
+      </span>
+      <h1>日报工作台</h1>
+    </div>
+    <div class="top-actions">
+      <span id="dbPill" class="status-pill">本地数据库加载中…</span>
+      <span id="aiPill" class="status-pill" data-state="offline">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="aiPillText">检测中…</span>
+      </span>
+      <button type="button" class="sm" id="openConfigBtn">配置 DeepSeek</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div>
+      <h2 class="hero-title">智能日报工作台。<span>表随心生，数有依据。</span></h2>
+      <p class="hero-sub">投递任意形态 Excel 与 CSV，自动沉淀为本地结构化数据库；导入参考表格或截图，一键生成精准报表与复盘总结。</p>
+    </div>
+  </div>
+  <div class="workspace">
+    <!-- Left Sidebar: Inbox Ingestion + Structured DB Assets -->
+    <aside class="card" aria-label="数据入库与结构化数据库管理">
+      <div class="tabs" role="tablist" aria-label="数据视图切换">
+        <button type="button" class="tab-btn" id="tabInbox" role="tab" aria-selected="true" aria-controls="panelInbox">
+          <span>文件投递区</span>
+          <span id="pendingBadge" class="count-badge warn">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabDb" role="tab" aria-selected="false" aria-controls="panelDb">
+          <span>结构化数据库</span>
+          <span id="dbBadge" class="count-badge">0</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: File Inbox & AI Ingestion -->
+      <div id="panelInbox" role="tabpanel" aria-labelledby="tabInbox">
+        <div class="toolbar-grid">
+          <button type="button" id="scanBtn">扫描 Data/</button>
+          <button type="button" id="openFinderBtn">打开 Data 文件夹</button>
+        </div>
+
+        <div id="uploadDropzone" class="upload-box">
+          <p>把各类 Excel（.xlsx）或 CSV 直接丢进 Data/，或拖入此处上传到今日文件夹</p>
+          <label for="fileUploadInput" class="visually-hidden">选择 Excel 或 CSV 文件上传</label>
+          <input id="fileUploadInput" name="files" type="file" accept=".xlsx,.csv,.tsv" multiple class="visually-hidden">
+          <div class="btn-row" style="justify-content:center;">
+            <button type="button" class="sm" id="chooseUploadBtn">选择文件上传</button>
+            <button type="button" class="sm" id="newTodayBtn">新建今日目录</button>
+          </div>
+        </div>
+
+        <div id="inboxStatus" class="hint" role="status" aria-live="polite" style="margin-block-end:10px;">正在扫描 Data/ 文件夹…</div>
+
+        <button type="button" class="primary full" id="planIngestBtn" disabled style="margin-block-end:10px;">
+          AI 识别并规划入库
+        </button>
+
+        <div id="selectBar" class="select-bar" hidden>
+          <span id="selectedCountHint" class="hint">已选 0 张</span>
+          <div class="btn-row">
+            <button type="button" class="ghost sm" id="selectAllPendingBtn">全选</button>
+            <button type="button" class="ghost sm" id="clearSelectionBtn">全不选</button>
+          </div>
+        </div>
+
+        <ul id="pendingList" class="item-list" aria-label="待入库表单列表"></ul>
+        <div id="scanIssues" class="issue-box" hidden></div>
+
+        <details class="side-details" id="ingestedDetails">
+          <summary id="ingestedSummary">已入库文件（0）</summary>
+          <ul id="ingestedList" class="item-list" style="margin-top:8px;max-height:24vh;"></ul>
+        </details>
+      </div>
+
+      <!-- Panel 2: Structured SQLite Database -->
+      <div id="panelDb" role="tabpanel" aria-labelledby="tabDb" hidden>
+        <div class="btn-row" style="justify-content:space-between;margin-block-end:10px;">
+          <span class="hint" id="dbStatusText">已沉淀到本地 daily_report.db</span>
+          <div class="btn-row">
+            <button type="button" class="sm" id="dedupeDbBtn">一键清理库内重复</button>
+            <button type="button" class="ghost sm" id="refreshDbBtn">刷新</button>
+          </div>
+        </div>
+        <ul id="dbTableList" class="item-list" aria-label="已沉淀结构化库表"></ul>
+
+        <details class="side-details" id="batchesDetails">
+          <summary id="batchesSummary">入库批次与撤回记录</summary>
+          <ul id="batchesList" class="item-list" style="margin-top:8px;max-height:26vh;"></ul>
+        </details>
+      </div>
+    </aside>
+
+    <!-- Right Area: Demand Prompt & Report Feed -->
+    <div class="main-stack">
+      <section class="card" aria-labelledby="demandTitle">
+        <div class="demand-top">
+          <h2 id="demandTitle" style="margin:0;">按需生成数据表与总结</h2>
+          <div class="btn-row">
+            <div class="scope-select">
+              <label for="uniqueKeySelect" class="hint" style="font-weight:600;">唯一主键：</label>
+              <select id="uniqueKeySelect" name="unique_key">
+                <option value="车牌号" selected>按车牌号唯一（绝不重复）</option>
+                <option value="VIN码">按 VIN 码唯一</option>
+                <option value="订单编号">按订单编号唯一</option>
+                <option value="">不强制按列去重</option>
+              </select>
+            </div>
+            <div class="scope-select">
+              <label for="dateScopeSelect" class="hint" style="font-weight:600;">数据范围：</label>
+              <select id="dateScopeSelect" name="date_scope">
+                <option value="">全部沉淀数据库（跨天综合）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="suggestionsWrap" class="suggestions" aria-label="基于数据库结构的推荐需求"></div>
+
+        <!-- Reference Format Template Dropzone (Excel / Word / PDF / Photo / Cmd+V Screenshot) -->
+        <div id="templateDropzone" class="ref-zone">
+          <div class="ref-zone-top">
+            <div>
+              <strong style="font-size:0.9rem;">参考输出格式（可选）</strong>
+              <span class="hint"> · 导入现有报表 Excel/Word/PDF 或表格照片，也可在下方输入框直接 Ctrl/Cmd + V 粘贴截图</span>
+            </div>
+            <div class="btn-row">
+              <label for="templateFileInput" class="visually-hidden">选择参考格式模板文件或照片</label>
+              <input
+                id="templateFileInput"
+                name="template_files"
+                type="file"
+                accept=".xlsx,.csv,.tsv,.docx,.pdf,.txt,.md,.png,.jpg,.jpeg,.webp,.heic"
+                multiple
+                class="visually-hidden"
+              >
+              <button type="button" class="sm" id="chooseTemplateBtn">导入参考报表 / 照片</button>
+            </div>
+          </div>
+          <div id="templateStatus" class="hint" role="status" aria-live="polite" style="margin-top:4px;"></div>
+          <div id="templateList" class="ref-list" hidden></div>
+        </div>
+
+        <form id="analyzeForm" aria-labelledby="demandTitle" novalidate>
+          <div class="field">
+            <label for="promptInput">输入你的表单与分析需求（已勾选参考模板时可简写补充条件）</label>
+            <textarea
+              id="promptInput"
+              name="prompt"
+              maxlength="2000"
+              aria-describedby="promptHelp"
+              placeholder="例如：严格按照上方导入的模板格式，汇总本周各车企与车辆的充电度数、实付金额与均价，并输出复盘总结（可直接 Cmd+V 粘贴表格截图）"
+            ></textarea>
+            <span id="promptHelp" class="hint">按 Ctrl/Cmd + Enter 快速生成，按 Ctrl/Cmd + V 可直接粘贴表格截图作为输出模板。原始明细不出本机。</span>
+          </div>
+
+          <div id="offlineWarnBanner" class="issue-box" hidden style="margin-block:0 12px;">
+            当前为<strong>离线模式</strong>（未配置 DeepSeek API 密钥）：仅支持单表简单映射，无法跨多张表联合计算模板里的复杂指标（未命中列将留空）。请先点击右上角「配置 DeepSeek」填入密钥。
+          </div>
+
+          <div class="form-footer">
+            <label class="inline-check">
+              <input type="checkbox" id="useModelCheck" name="use_model" checked>
+              <span>使用 DeepSeek 生成 SQL 与业务总结</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" id="savePresetBtn">保存为常用模板</button>
+              <button type="submit" class="primary" id="generateBtn">生成数据表与总结</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="analyzeStatus" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div id="presetsBar" class="presets-bar" hidden>
+          <span class="hint">常用模板：</span>
+          <div id="presetsList" class="btn-row"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="resultsHeading">
+        <h2 id="resultsHeading" class="visually-hidden">生成的报表与总结</h2>
+        <div id="resultsFeed" class="results-feed">
+          <div class="empty-state" id="emptyState">
+            <h3>第一步：在左侧「文件投递区」将各类表单沉淀进数据库</h3>
+            <p>支持标准明细表、多级合并表头、竖向合并分组、交叉透视宽表与键值对登记单；入库后即可随时跨天、跨表按需生成报表与总结。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Native Modal 1: Ingestion Plan Confirmation -->
+<dialog id="ingestDialog" closedby="any" aria-labelledby="ingestDialogTitle">
+  <div class="dialog-header">
+    <h1 id="ingestDialogTitle">确认表单入库方案</h1>
+    <button type="button" class="ghost sm" id="closeIngestX" aria-label="关闭入库方案弹窗">✕</button>
+  </div>
+  <form id="ingestCommitForm" aria-labelledby="ingestDialogTitle">
+    <div class="dialog-body" id="ingestDialogBody"></div>
+    <div class="dialog-footer">
+      <span id="ingestCommitStatus" class="hint" role="status" aria-live="polite" style="margin-right:auto;"></span>
+      <button type="button" id="cancelIngestBtn">取消</button>
+      <button type="submit" class="primary" id="confirmIngestBtn">确认写入结构化数据库</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Native Modal 2: DeepSeek Config -->
+<dialog id="configDialog" closedby="any" aria-labelledby="configDialogTitle">
+  <div class="dialog-header">
+    <h1 id="configDialogTitle">配置 DeepSeek API</h1>
+    <button type="button" class="ghost sm" id="closeConfigX" aria-label="关闭配置弹窗">✕</button>
+  </div>
+  <form id="configForm" aria-labelledby="configDialogTitle">
+    <div class="dialog-body">
+      <p class="hint" style="margin-top:0;">勾选下方「记住本机密钥」后仅保存在本目录 .workbench_secret.json（仅当前用户可读），重启服务无需重复输入；分享项目给他人时不要打包该文件。</p>
+      <div class="field">
+        <label for="apiKeyInput">DeepSeek API 密钥</label>
+        <div class="password-row">
+          <input id="apiKeyInput" name="api_key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="sk-..." autofocus>
+          <button type="button" id="toggleKeyBtn" aria-pressed="false" aria-label="显示密钥">显示</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="modelInput">模型名称</label>
+        <input id="modelInput" name="model" type="text" value="deepseek-chat" autocorrect="off" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <label class="inline-check" style="margin-block-end:8px;">
+        <input type="checkbox" id="rememberKeyCheck" name="remember" checked>
+        <span>记住本机密钥（下次重启无需重填）</span>
+      </label>
+      <div id="configStatus" class="status-banner" role="status" aria-live="polite"></div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="danger-text" id="clearKeyBtn">清空密钥</button>
+      <button type="button" id="cancelConfigBtn">取消</button>
+      <button type="submit" class="primary">保存配置</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Native Modal 3: Sheet / DB Table Preview -->
+<dialog id="previewDialog" closedby="any" aria-labelledby="previewDialogTitle">
+  <div class="dialog-header">
+    <h1 id="previewDialogTitle">数据预览</h1>
+    <button type="button" class="ghost sm" id="closePreviewX" aria-label="关闭预览弹窗">✕</button>
+  </div>
+  <div class="dialog-body" id="previewDialogBody"></div>
+  <div class="dialog-footer">
+    <button type="button" class="primary" id="closePreviewBtn">关闭</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  configured: false,
+  model: 'deepseek-chat',
+  today: '',
+  dataDir: '',
+  pending: [],
+  ingested: [],
+  issues: [],
+  dbTables: [],
+  importDates: [],
+  batches: [],
+  presets: [],
+  templates: [],
+  activeTemplateIds: new Set(),
+  draftPlans: [],
+  selectedKeys: new Set(),
+  configVersion: 0,
+  busy: false,
+};
+
+// Safari fallback for <dialog closedby="any">
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const outside = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', e => { pressedOutside = outside(e, dialog); });
+    dialog.addEventListener('pointerup', e => {
+      if (pressedOutside && outside(e, dialog)) dialog.close();
+    });
+  }
+}
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('close', () => { dialog.returnValue = ''; });
+}
+
+async function apiGet(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+  return data;
+}
+
+async function apiPost(url, payload, timeoutMs = 120000) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+  return data;
+}
+
+function setStatus(el, text, tone = '') {
+  el.textContent = text;
+  if (tone) el.dataset.tone = tone;
+  else delete el.dataset.tone;
+}
+
+function switchTab(which) {
+  const isInbox = which === 'inbox';
+  $('tabInbox').setAttribute('aria-selected', String(isInbox));
+  $('tabDb').setAttribute('aria-selected', String(!isInbox));
+  $('panelInbox').hidden = !isInbox;
+  $('panelDb').hidden = isInbox;
+}
+
+function updateTopPills() {
+  const pill = $('aiPill');
+  const text = $('aiPillText');
+  const check = $('useModelCheck');
+  if (state.configured) {
+    pill.dataset.state = 'online';
+    text.textContent = `DeepSeek 已就绪 · ${state.model}`;
+    check.disabled = false;
+    check.checked = true;
+    $('offlineWarnBanner').hidden = true;
+  } else {
+    pill.dataset.state = 'offline';
+    text.textContent = '离线模式（未配置 API 密钥）';
+    check.checked = false;
+    check.disabled = true;
+    $('offlineWarnBanner').hidden = false;
+  }
+  const totalRows = state.dbTables.reduce((acc, t) => acc + t.row_count, 0);
+  $('dbPill').textContent = `本地数据库：${state.dbTables.length} 张表 · ${totalRows.toLocaleString('zh-CN')} 行`;
+  $('pendingBadge').textContent = String(state.pending.length);
+  $('dbBadge').textContent = String(state.dbTables.length);
+}
+
+function isNumericValue(v) {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function formatDisplayCell(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (typeof v === 'number') {
+    if (Number.isInteger(v)) return v.toLocaleString('zh-CN');
+    return v.toLocaleString('zh-CN', { maximumFractionDigits: 4 });
+  }
+  return String(v);
+}
+
+function buildResponsiveTable(columns, rows, captionText, sortable = true) {
+  const uid = 'tbl-' + Math.random().toString(36).slice(2, 9);
+  const wrapper = document.createElement('div');
+  wrapper.className = 'table-wrapper';
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-labelledby', uid);
+
+  const table = document.createElement('table');
+  table.className = 'data-table';
+
+  const caption = document.createElement('caption');
+  caption.id = uid;
+  caption.className = 'visually-hidden';
+  caption.textContent = captionText;
+  table.append(caption);
+
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  const tbody = document.createElement('tbody');
+
+  let currentRows = [...rows];
+  let sortCol = -1;
+  let sortDir = 1;
+
+  const numericCols = columns.map((_, idx) => {
+    const sample = rows.slice(0, 30).map(r => r[idx]).filter(v => v !== '' && v !== null && v !== undefined);
+    return sample.length > 0 && sample.every(isNumericValue);
+  });
+
+  function renderBody() {
+    tbody.replaceChildren();
+    if (!currentRows.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = Math.max(1, columns.length);
+      td.textContent = '无匹配数据';
+      tr.append(td);
+      tbody.append(tr);
+      return;
+    }
+    for (const row of currentRows) {
+      const tr = document.createElement('tr');
+      columns.forEach((colName, idx) => {
+        const val = row[idx];
+        const cell = idx === 0 ? document.createElement('th') : document.createElement('td');
+        if (idx === 0) cell.scope = 'row';
+        else cell.style.setProperty('--col-label', JSON.stringify(colName));
+        if (numericCols[idx]) cell.classList.add('num');
+        cell.textContent = formatDisplayCell(val);
+        tr.append(cell);
+      });
+      tbody.append(tr);
+    }
+  }
+
+  columns.forEach((colName, idx) => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    if (numericCols[idx]) th.classList.add('num');
+    if (sortable && rows.length > 1) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sort-btn';
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = colName;
+      const iconSpan = document.createElement('span');
+      iconSpan.setAttribute('aria-hidden', 'true');
+      iconSpan.textContent = '↕';
+      iconSpan.style.opacity = '0.45';
+      btn.append(labelSpan, iconSpan);
+      btn.addEventListener('click', () => {
+        if (sortCol === idx) sortDir = -sortDir;
+        else { sortCol = idx; sortDir = numericCols[idx] ? -1 : 1; }
+        for (const h of headRow.children) {
+          h.removeAttribute('aria-sort');
+          const icon = h.querySelector('span[aria-hidden="true"]');
+          if (icon) { icon.textContent = '↕'; icon.style.opacity = '0.45'; }
+        }
+        th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+        iconSpan.textContent = sortDir === 1 ? '↑' : '↓';
+        iconSpan.style.opacity = '1';
+        currentRows.sort((a, b) => {
+          const va = a[idx], vb = b[idx];
+          if (va === '' || va === null || va === undefined) return 1;
+          if (vb === '' || vb === null || vb === undefined) return -1;
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
+          return String(va).localeCompare(String(vb), 'zh-CN', { numeric: true }) * sortDir;
+        });
+        renderBody();
+      });
+      th.append(btn);
+    } else {
+      th.textContent = colName;
+    }
+    headRow.append(th);
+  });
+
+  thead.append(headRow);
+  table.append(thead, tbody);
+  renderBody();
+  wrapper.append(table);
+  return wrapper;
+}
+
+function updatePlanButton() {
+  const btn = $('planIngestBtn');
+  const selBar = $('selectBar');
+  const total = state.pending.length;
+  const chosen = [...state.selectedKeys].filter(k => state.pending.some(p => p.sheet_key === k)).length;
+  if (!total) {
+    selBar.hidden = true;
+    btn.disabled = true;
+    btn.textContent = '全部文件均已入库';
+    return;
+  }
+  selBar.hidden = false;
+  $('selectedCountHint').textContent = `已勾选 ${chosen} / ${total} 张待入库 Sheet`;
+  btn.disabled = chosen === 0;
+  btn.textContent = chosen === 0
+    ? '请先勾选要入库的表单'
+    : state.configured
+      ? `DeepSeek 智能识别并规划入库（${chosen} 张）`
+      : `智能规则规划入库（${chosen} 张）`;
+}
+
+function renderInbox() {
+  const list = $('pendingList');
+  list.replaceChildren();
+
+  // Keep valid existing selections; auto-select all on initial load if none selected yet
+  const pendingSet = new Set(state.pending.map(p => p.sheet_key));
+  for (const k of [...state.selectedKeys]) {
+    if (!pendingSet.has(k)) state.selectedKeys.delete(k);
+  }
+  if (state.selectedKeys.size === 0 && state.pending.length > 0 && state.pending.length <= 12) {
+    for (const p of state.pending) state.selectedKeys.add(p.sheet_key);
+  }
+
+  if (state.pending.length) {
+    $('inboxStatus').textContent = `发现 ${state.pending.length} 张待入库 Sheet（按文件分组，可勾选需要的 Sheet 后点规划入库）。`;
+  } else {
+    $('inboxStatus').textContent = state.ingested.length
+      ? `Data/ 中全部 ${state.ingested.length} 张表单均已沉淀至结构化数据库。`
+      : 'Data/ 目录暂无 Excel/CSV 文件，请拖入上传或点击「打开 Data 文件夹」放入文件。';
+  }
+  updatePlanButton();
+
+  // Group pending sheets by source_file for clean handling of multi-sheet workbooks
+  const byFile = new Map();
+  for (const item of state.pending) {
+    if (!byFile.has(item.source_file)) byFile.set(item.source_file, []);
+    byFile.get(item.source_file).push(item);
+  }
+
+  for (const [sourceFile, sheets] of byFile.entries()) {
+    const li = document.createElement('li');
+    li.className = 'file-group';
+
+    const head = document.createElement('div');
+    head.className = 'file-group-head';
+
+    const fileLabel = document.createElement('label');
+    fileLabel.className = 'sheet-check';
+    const fileChk = document.createElement('input');
+    fileChk.type = 'checkbox';
+    const allChecked = sheets.every(s => state.selectedKeys.has(s.sheet_key));
+    const someChecked = sheets.some(s => state.selectedKeys.has(s.sheet_key));
+    fileChk.checked = allChecked;
+    fileChk.indeterminate = !allChecked && someChecked;
+    fileChk.addEventListener('change', () => {
+      for (const s of sheets) {
+        if (fileChk.checked) state.selectedKeys.add(s.sheet_key);
+        else state.selectedKeys.delete(s.sheet_key);
+      }
+      renderInbox();
+    });
+
+    const fText = document.createElement('div');
+    const fName = document.createElement('div');
+    fName.className = 'item-title';
+    fName.textContent = sourceFile;
+    const fSub = document.createElement('div');
+    fSub.className = 'item-sub';
+    const totalRows = sheets.reduce((acc, s) => acc + s.row_count, 0);
+    fSub.textContent = `${sheets.length} 张表 · 共 ${totalRows.toLocaleString('zh-CN')} 行`;
+    fText.append(fName, fSub);
+    fileLabel.append(fileChk, fText);
+    head.append(fileLabel);
+
+    const det = document.createElement('details');
+    det.open = sheets.length <= 4;
+    const sum = document.createElement('summary');
+    sum.className = 'hint';
+    sum.style.padding = '6px 11px';
+    sum.style.cursor = 'pointer';
+    sum.textContent = sheets.length <= 4 ? `收起 / 展开工作表（${sheets.length}）` : `展开选择工作表（共 ${sheets.length} 张）`;
+    det.append(sum);
+
+    const body = document.createElement('div');
+    body.className = 'file-group-body';
+
+    for (const item of sheets) {
+      const row = document.createElement('div');
+      row.className = 'sheet-row';
+
+      const chkWrap = document.createElement('label');
+      chkWrap.className = 'sheet-check';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = state.selectedKeys.has(item.sheet_key);
+      chk.addEventListener('change', () => {
+        if (chk.checked) state.selectedKeys.add(item.sheet_key);
+        else state.selectedKeys.delete(item.sheet_key);
+        const allC = sheets.every(s => state.selectedKeys.has(s.sheet_key));
+        const someC = sheets.some(s => state.selectedKeys.has(s.sheet_key));
+        fileChk.checked = allC;
+        fileChk.indeterminate = !allC && someC;
+        updatePlanButton();
+      });
+
+      const info = document.createElement('div');
+      const sTitle = document.createElement('div');
+      sTitle.className = 'item-title';
+      sTitle.textContent = item.sheet_name || item.source_file;
+      const sSub = document.createElement('div');
+      sSub.className = 'item-sub';
+      sSub.textContent = `${item.row_count.toLocaleString('zh-CN')} 行 × ${item.col_count} 列 · ${item.layout_label}` +
+        (item.summary_rows_found ? ` · 检出 ${item.summary_rows_found} 行合计` : '');
+      info.append(sTitle, sSub);
+      chkWrap.append(chk, info);
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'sm';
+      prevBtn.textContent = '预览';
+      prevBtn.addEventListener('click', () => openPendingPreview(item));
+
+      row.append(chkWrap, prevBtn);
+      body.append(row);
+    }
+
+    det.append(body);
+    li.append(head, det);
+    list.append(li);
+  }
+
+  // Already ingested list
+  $('ingestedSummary').textContent = `已入库文件（${state.ingested.length}）`;
+  const ingList = $('ingestedList');
+  ingList.replaceChildren();
+  for (const item of state.ingested) {
+    const li = document.createElement('li');
+    li.className = 'item-card';
+    const t = document.createElement('div');
+    t.className = 'item-title';
+    t.textContent = item.sheet_key;
+    const s = document.createElement('div');
+    s.className = 'item-sub';
+    s.textContent = `已入库 → ${item.target_table} · ${item.ingested_at || ''}`;
+    li.append(t, s);
+    ingList.append(li);
+  }
+
+  const issueBox = $('scanIssues');
+  if (state.issues.length) {
+    issueBox.hidden = false;
+    issueBox.textContent = `部分文件跳过：${state.issues.join('；')}`;
+  } else {
+    issueBox.hidden = true;
+    issueBox.textContent = '';
+  }
+}
+
+function renderDbTables() {
+  const list = $('dbTableList');
+  list.replaceChildren();
+
+  if (!state.dbTables.length) {
+    const empty = document.createElement('li');
+    empty.className = 'hint';
+    empty.textContent = '数据库还没有沉淀任何表，请切换到「文件投递区」执行入库。';
+    list.append(empty);
+  }
+
+  const typeLabel = { fact: '明细表', dimension: '维表', summary: '汇总表', form: '登记表单' };
+
+  for (const tbl of state.dbTables) {
+    const li = document.createElement('li');
+    li.className = 'item-card';
+
+    const head = document.createElement('div');
+    head.className = 'item-head';
+    const left = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = tbl.display_name;
+    const sub = document.createElement('div');
+    sub.className = 'item-sub';
+    sub.textContent = `${tbl.table_name} · ${tbl.row_count} 行 · ${tbl.batch_count} 批次${tbl.date_min ? ` · ${tbl.date_min}${tbl.date_max && tbl.date_max !== tbl.date_min ? ' ~ ' + tbl.date_max : ''}` : ''}`;
+    left.append(title, sub);
+
+    const actions = document.createElement('div');
+    actions.className = 'btn-row';
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'sm';
+    prevBtn.textContent = '查看';
+    prevBtn.addEventListener('click', () => openDbTablePreview(tbl));
+
+    const dropBtn = document.createElement('button');
+    dropBtn.type = 'button';
+    dropBtn.className = 'ghost sm danger-text';
+    dropBtn.textContent = '删表';
+    dropBtn.addEventListener('click', async () => {
+      if (!window.confirm(`确定删除结构化库表「${tbl.display_name}（${tbl.table_name}）」及其中 ${tbl.row_count} 行数据吗？原 Excel 文件不会被删除。`)) return;
+      try {
+        await apiPost('/api/db/drop-table', { table_name: tbl.table_name });
+        await refreshAll();
+        setStatus($('analyzeStatus'), `已删除库表「${tbl.display_name}」，原文件可随时重新入库。`);
+      } catch (err) {
+        setStatus($('analyzeStatus'), err.message, 'error');
+      }
+    });
+    actions.append(prevBtn, dropBtn);
+    head.append(left, actions);
+
+    const tags = document.createElement('div');
+    tags.className = 'tag-row';
+    const tTag = document.createElement('span');
+    tTag.className = 'tag layout';
+    tTag.textContent = typeLabel[tbl.table_type] || tbl.table_type;
+    tags.append(tTag);
+    for (const c of tbl.columns.slice(0, 7)) {
+      const ct = document.createElement('span');
+      ct.className = 'tag' + (c.type === 'REAL' || c.type === 'INTEGER' ? ' num' : '');
+      ct.textContent = c.name;
+      tags.append(ct);
+    }
+    if (tbl.columns.length > 7) {
+      const more = document.createElement('span');
+      more.className = 'tag';
+      more.textContent = `+${tbl.columns.length - 7} 列`;
+      tags.append(more);
+    }
+
+    li.append(head, tags);
+    if (tbl.description) {
+      const desc = document.createElement('div');
+      desc.className = 'item-sub';
+      desc.textContent = tbl.description;
+      li.append(desc);
+    }
+    list.append(li);
+  }
+
+  // Date scope dropdown
+  const scopeSel = $('dateScopeSelect');
+  const prevVal = scopeSel.value;
+  scopeSel.replaceChildren(new Option('全部沉淀数据库（跨天综合）', ''));
+  for (const d of state.importDates) {
+    scopeSel.add(new Option(`仅限入库日期 ${d}`, d));
+  }
+  if ([...scopeSel.options].some(o => o.value === prevVal)) scopeSel.value = prevVal;
+}
+
+function renderBatches() {
+  const list = $('batchesList');
+  list.replaceChildren();
+  const activeCount = state.batches.filter(b => b.status === 'active').length;
+  $('batchesSummary').textContent = `入库批次与撤回记录（有效 ${activeCount} 批）`;
+  for (const b of state.batches.slice(0, 20)) {
+    const li = document.createElement('li');
+    li.className = 'item-card';
+    const head = document.createElement('div');
+    head.className = 'item-head';
+    const left = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = `${b.source_key} → ${b.target_table}`;
+    const sub = document.createElement('div');
+    sub.className = 'item-sub';
+    sub.textContent = `${b.rows_written} 行 · ${b.status === 'active' ? '生效中' : b.status} · ${b.ingested_at}`;
+    left.append(title, sub);
+    head.append(left);
+
+    if (b.status === 'active') {
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'sm danger-text';
+      rb.textContent = '撤回';
+      rb.addEventListener('click', async () => {
+        if (!window.confirm(`确定撤回批次「${b.source_key}」（删除写入 ${b.target_table} 的数据）吗？`)) return;
+        try {
+          await apiPost('/api/db/rollback', { batch_id: b.batch_id });
+          await refreshAll();
+          setStatus($('analyzeStatus'), `已撤回批次 ${b.source_key}。`);
+        } catch (err) {
+          setStatus($('analyzeStatus'), err.message, 'error');
+        }
+      });
+      head.append(rb);
+    }
+    li.append(head);
+    list.append(li);
+  }
+}
+
+function renderSuggestions(suggestions) {
+  const wrap = $('suggestionsWrap');
+  wrap.replaceChildren();
+  for (const text of suggestions || []) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      $('promptInput').value = text;
+      $('promptInput').focus();
+    });
+    wrap.append(btn);
+  }
+}
+
+function renderPresets() {
+  const bar = $('presetsBar');
+  const list = $('presetsList');
+  list.replaceChildren();
+  if (!state.presets.length) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+  for (const preset of state.presets) {
+    const wrap = document.createElement('span');
+    wrap.className = 'preset-pill';
+
+    const useBtn = document.createElement('button');
+    useBtn.type = 'button';
+    useBtn.textContent = preset.name;
+    useBtn.title = preset.prompt;
+    useBtn.addEventListener('click', () => {
+      $('promptInput').value = preset.prompt;
+      $('promptInput').focus();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'preset-del';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', `删除模板 ${preset.name}`);
+    delBtn.addEventListener('click', async () => {
+      try {
+        const res = await apiPost('/api/presets', { action: 'delete', name: preset.name });
+        state.presets = res.presets;
+        renderPresets();
+      } catch (err) {
+        setStatus($('analyzeStatus'), err.message, 'error');
+      }
+    });
+
+    wrap.append(useBtn, delBtn);
+    list.append(wrap);
+  }
+}
+
+function openTemplatePreview(tpl) {
+  $('previewDialogTitle').textContent = `参考模板识别内容：${tpl.file_name}`;
+  const body = $('previewDialogBody');
+  body.replaceChildren();
+  const meta = document.createElement('p');
+  meta.className = 'hint';
+  meta.style.marginTop = '0';
+  meta.textContent = `${tpl.kind_label} · ${tpl.summary}`;
+  body.append(meta);
+
+  if (tpl.sheets?.length) {
+    for (const sh of tpl.sheets) {
+      const h = document.createElement('h3');
+      h.style.fontSize = '0.95rem';
+      h.style.margin = '12px 0 6px';
+      h.textContent = `工作表：${sh.sheet_name}（${(sh.columns || []).length} 列${sh.has_total_row ? ' · 含合计行风格' : ''}）`;
+      body.append(h);
+      if (sh.columns?.length) {
+        body.append(buildResponsiveTable(sh.columns, sh.sample_rows || [], sh.sheet_name, false));
+      }
+      if (sh.column_rules && Object.keys(sh.column_rules).length) {
+        const rh = document.createElement('h4');
+        rh.style.margin = '10px 0 4px';
+        rh.style.fontSize = '0.86rem';
+        rh.textContent = '已自动拆分的列级取数/口径说明（将交给 DeepSeek 严格执行）：';
+        const ul = document.createElement('ul');
+        ul.style.margin = '0 0 8px';
+        ul.style.fontSize = '0.84rem';
+        for (const [col, rule] of Object.entries(sh.column_rules)) {
+          const li = document.createElement('li');
+          li.textContent = `${col}：${rule}`;
+          ul.append(li);
+        }
+        body.append(rh, ul);
+      }
+      if (sh.target_plates?.length) {
+        const tp = document.createElement('p');
+        tp.className = 'hint';
+        tp.textContent = `已识别模板内置目标车牌（${sh.target_plates.length} 辆）：${sh.target_plates.slice(0, 12).join('、')}${sh.target_plates.length > 12 ? '…' : ''}`;
+        body.append(tp);
+      }
+    }
+  }
+  if (tpl.raw_text) {
+    const h = document.createElement('h3');
+    h.style.fontSize = '0.95rem';
+    h.style.margin = '14px 0 6px';
+    h.textContent = tpl.kind === 'image' ? '照片 OCR 还原排版' : '提取文本与口径参考';
+    const pre = document.createElement('pre');
+    pre.className = 'code-block';
+    pre.textContent = tpl.raw_text;
+    body.append(h, pre);
+  }
+  $('previewDialog').showModal();
+}
+
+function renderTemplates() {
+  const list = $('templateList');
+  list.replaceChildren();
+  const validIds = new Set(state.templates.map(t => t.template_id));
+  for (const id of [...state.activeTemplateIds]) {
+    if (!validIds.has(id)) state.activeTemplateIds.delete(id);
+  }
+  if (!state.templates.length) {
+    list.hidden = true;
+    return;
+  }
+  list.hidden = false;
+
+  for (const tpl of state.templates) {
+    const active = state.activeTemplateIds.has(tpl.template_id);
+    const row = document.createElement('div');
+    row.className = 'ref-item';
+    row.dataset.active = String(active);
+
+    const left = document.createElement('label');
+    left.className = 'ref-item-left';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = active;
+    chk.addEventListener('change', () => {
+      if (chk.checked) state.activeTemplateIds.add(tpl.template_id);
+      else state.activeTemplateIds.delete(tpl.template_id);
+      row.dataset.active = String(chk.checked);
+    });
+
+    const info = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = tpl.file_name + (tpl.saved ? ' ★' : '');
+    const sub = document.createElement('div');
+    sub.className = 'item-sub';
+    sub.textContent = `${tpl.kind_label} · ${tpl.summary}`;
+    info.append(title, sub);
+    left.append(chk, info);
+
+    const actions = document.createElement('div');
+    actions.className = 'btn-row';
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className = 'sm';
+    viewBtn.textContent = '查看识别';
+    viewBtn.addEventListener('click', () => openTemplatePreview(tpl));
+    actions.append(viewBtn);
+
+    if (!tpl.saved) {
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'sm';
+      pinBtn.textContent = '存为常用';
+      pinBtn.addEventListener('click', async () => {
+        try {
+          const res = await apiPost('/api/templates/save', { template_id: tpl.template_id });
+          state.templates = res.templates;
+          renderTemplates();
+          setStatus($('templateStatus'), `已将「${tpl.file_name}」保存为常用输出格式模板（重启后仍保留）。`);
+        } catch (err) {
+          setStatus($('templateStatus'), err.message, 'error');
+        }
+      });
+      actions.append(pinBtn);
+    }
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'ghost sm danger-text';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', `移除参考模板 ${tpl.file_name}`);
+    delBtn.addEventListener('click', async () => {
+      try {
+        const res = await apiPost('/api/templates/delete', { template_id: tpl.template_id });
+        state.templates = res.templates;
+        state.activeTemplateIds.delete(tpl.template_id);
+        renderTemplates();
+      } catch (err) {
+        setStatus($('templateStatus'), err.message, 'error');
+      }
+    });
+    actions.append(delBtn);
+
+    row.append(left, actions);
+    list.append(row);
+  }
+}
+
+async function uploadTemplateFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const errors = [];
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const isImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|heic|bmp|tiff?)$/i.test(file.name);
+    const fname = file.name || `粘贴截图_${Date.now()}.png`;
+    setStatus(
+      $('templateStatus'),
+      isImg
+        ? `正在用 macOS 本地 OCR 识别照片「${fname}」中的表格结构（首次识别可能需要十余秒）…`
+        : `正在解析参考文档「${fname}」的格式与表头…`
+    );
+    try {
+      const res = await fetch(`/api/templates/upload?filename=${encodeURIComponent(fname)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: file,
+        signal: AbortSignal.timeout(120000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `解析失败 (${res.status})`);
+      state.templates = data.templates || [];
+      if (data.template?.template_id) state.activeTemplateIds.add(data.template.template_id);
+      renderTemplates();
+      setStatus($('templateStatus'), `已识别「${fname}」：${data.template?.summary || '可直接点击生成报表'}`);
+    } catch (err) {
+      errors.push(`${fname}：${err.message}`);
+    }
+  }
+  if (errors.length) setStatus($('templateStatus'), `部分模板解析失败：${errors.join('；')}`, 'error');
+}
+
+function openPendingPreview(item) {
+  $('previewDialogTitle').textContent = `待入库预览：${item.sheet_key}`;
+  const body = $('previewDialogBody');
+  body.replaceChildren();
+  const meta = document.createElement('p');
+  meta.className = 'hint';
+  meta.style.marginTop = '0';
+  meta.textContent = `自动识别形态：${item.layout_label} · 清洗后 ${item.row_count} 行 × ${item.col_count} 列` +
+    (item.summary_rows_found ? `（已识别 ${item.summary_rows_found} 行合计/尾注行，入库默认自动剔除）` : '') +
+    (item.sheet_notes?.length ? ` · 提取备注：${item.sheet_notes.join('；')}` : '');
+  body.append(meta);
+  body.append(buildResponsiveTable(item.preview.columns, item.preview.rows, item.sheet_key, false));
+  $('previewDialog').showModal();
+}
+
+function openDbTablePreview(tbl) {
+  $('previewDialogTitle').textContent = `库表预览：${tbl.display_name}（${tbl.table_name}）`;
+  const body = $('previewDialogBody');
+  body.replaceChildren();
+  const meta = document.createElement('p');
+  meta.className = 'hint';
+  meta.style.marginTop = '0';
+  meta.textContent = `${tbl.description || '已沉淀结构化业务表'} · 共 ${tbl.row_count} 行（展示前 ${tbl.preview?.rows?.length || 0} 行）` +
+    (tbl.primary_key_col ? ` · 去重主键：${tbl.primary_key_col}` : '') +
+    (tbl.relations?.length ? ` · 表关联：${tbl.relations.join('；')}` : '');
+  body.append(meta);
+  if (tbl.preview) {
+    body.append(buildResponsiveTable(tbl.preview.columns, tbl.preview.rows, tbl.display_name, false));
+  }
+  $('previewDialog').showModal();
+}
+
+function openIngestPlanModal(plans, mode) {
+  state.draftPlans = plans;
+  $('ingestDialogTitle').textContent = `确认入库方案（${mode === 'deepseek' ? 'DeepSeek 智能规划' : '离线规则规划'} · ${plans.length} 张表）`;
+  setStatus($('ingestCommitStatus'), '');
+  const body = $('ingestDialogBody');
+  body.replaceChildren();
+
+  const intro = document.createElement('p');
+  intro.className = 'hint';
+  intro.style.marginTop = '0';
+  intro.textContent = '你可以直接点击底部「确认写入结构化数据库」，也可以微调任意一张表的目标库表名、去重策略、合计行过滤或列名映射。';
+  body.append(intro);
+
+  plans.forEach((plan, idx) => {
+    const card = document.createElement('div');
+    card.className = 'plan-card';
+
+    const head = document.createElement('div');
+    head.className = 'item-head';
+    const titleWrap = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = `${idx + 1}. ${plan.sheet_key}`;
+    const sub = document.createElement('div');
+    sub.className = 'item-sub';
+    sub.textContent = `${plan.layout_label || ''} · ${plan.row_count || 0} 行` +
+      (plan.summary_rows_found ? ` · 检出 ${plan.summary_rows_found} 行合计/尾注` : '') +
+      (plan.reason ? ` ｜ ${plan.reason}` : '');
+    titleWrap.append(title, sub);
+    head.append(titleWrap);
+    card.append(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'plan-grid';
+
+    // Action select
+    const fAct = document.createElement('div');
+    fAct.className = 'field';
+    const lAct = document.createElement('label');
+    lAct.setAttribute('for', `plan-act-${idx}`);
+    lAct.textContent = '入库动作';
+    const sAct = document.createElement('select');
+    sAct.id = `plan-act-${idx}`;
+    sAct.add(new Option('新建结构化库表', 'create_table'));
+    sAct.add(new Option('归并入已有库表', 'append_existing'));
+    sAct.add(new Option('跳过（不入库）', 'skip'));
+    sAct.value = plan.action || 'create_table';
+    sAct.addEventListener('change', () => { plan.action = sAct.value; });
+    fAct.append(lAct, sAct);
+
+    // Target table name
+    const fTbl = document.createElement('div');
+    fTbl.className = 'field';
+    const lTbl = document.createElement('label');
+    lTbl.setAttribute('for', `plan-tbl-${idx}`);
+    lTbl.textContent = '目标库表名（英文）';
+    const iTbl = document.createElement('input');
+    iTbl.type = 'text';
+    iTbl.id = `plan-tbl-${idx}`;
+    iTbl.value = plan.target_table || '';
+    iTbl.addEventListener('input', () => { plan.target_table = iTbl.value.trim(); });
+    fTbl.append(lTbl, iTbl);
+
+    // Display name
+    const fDisp = document.createElement('div');
+    fDisp.className = 'field';
+    const lDisp = document.createElement('label');
+    lDisp.setAttribute('for', `plan-disp-${idx}`);
+    lDisp.textContent = '中文业务表名';
+    const iDisp = document.createElement('input');
+    iDisp.type = 'text';
+    iDisp.id = `plan-disp-${idx}`;
+    iDisp.value = plan.display_name || '';
+    iDisp.addEventListener('input', () => { plan.display_name = iDisp.value.trim(); });
+    fDisp.append(lDisp, iDisp);
+
+    // Strategy
+    const fStrat = document.createElement('div');
+    fStrat.className = 'field';
+    const lStrat = document.createElement('label');
+    lStrat.setAttribute('for', `plan-strat-${idx}`);
+    lStrat.textContent = '去重/更新策略';
+    const sStrat = document.createElement('select');
+    sStrat.id = `plan-strat-${idx}`;
+    sStrat.add(new Option('同文件覆盖（防重复）', 'replace_source'));
+    sStrat.add(new Option(`按主键去重更新${plan.primary_key_col ? '（' + plan.primary_key_col + '）' : ''}`, 'upsert_pk'));
+    sStrat.value = plan.strategy || 'replace_source';
+    sStrat.addEventListener('change', () => { plan.strategy = sStrat.value; });
+    fStrat.append(lStrat, sStrat);
+
+    grid.append(fAct, fTbl, fDisp, fStrat);
+    card.append(grid);
+
+    // Options row (strip summary rows)
+    const opts = document.createElement('div');
+    opts.className = 'btn-row';
+    opts.style.marginBottom = '10px';
+    const chkLabel = document.createElement('label');
+    chkLabel.className = 'inline-check';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = Boolean(plan.strip_summary_rows);
+    chk.addEventListener('change', () => { plan.strip_summary_rows = chk.checked; });
+    const chkText = document.createElement('span');
+    chkText.textContent = `自动过滤合计/小计/尾注行（检出 ${plan.summary_rows_found || 0} 行）`;
+    chkLabel.append(chk, chkText);
+    opts.append(chkLabel);
+
+    if (plan.unpivot?.enabled) {
+      const upTag = document.createElement('span');
+      upTag.className = 'tag layout';
+      upTag.textContent = `宽表转长表：保留 [${(plan.unpivot.id_vars || []).join(', ')}] → (${plan.unpivot.var_name}, ${plan.unpivot.value_name})`;
+      opts.append(upTag);
+    }
+    card.append(opts);
+
+    // Column mapping preview / edit
+    const mapping = plan.column_mapping || {};
+    const mapEntries = Object.entries(mapping);
+    if (mapEntries.length) {
+      const det = document.createElement('details');
+      det.open = mapEntries.some(([orig, spec]) => orig !== (spec?.target || orig));
+      const sum = document.createElement('summary');
+      sum.className = 'hint';
+      sum.style.cursor = 'pointer';
+      const renamedCount = mapEntries.filter(([orig, spec]) => orig !== (spec?.target || orig)).length;
+      sum.textContent = `字段映射明细（${mapEntries.length} 列${renamedCount ? `，含 ${renamedCount} 处异构列名自动统一` : ''}）`;
+      det.append(sum);
+
+      const mt = document.createElement('table');
+      mt.className = 'map-table';
+      mt.style.marginTop = '8px';
+      mt.innerHTML = '<thead><tr><th>原表列名</th><th>入库目标列名</th><th>类型</th><th>口径说明</th></tr></thead>';
+      const tb = document.createElement('tbody');
+      for (const [origCol, specRaw] of mapEntries) {
+        const spec = typeof specRaw === 'object' && specRaw ? specRaw : { target: String(specRaw || origCol), type: 'TEXT', desc: '' };
+        plan.column_mapping[origCol] = spec;
+        const tr = document.createElement('tr');
+        const tdOrig = document.createElement('td');
+        tdOrig.textContent = origCol;
+        const tdTarget = document.createElement('td');
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = spec.target || origCol;
+        inp.setAttribute('aria-label', `${origCol} 的目标列名`);
+        inp.addEventListener('input', () => { spec.target = inp.value.trim() || origCol; });
+        tdTarget.append(inp);
+        const tdType = document.createElement('td');
+        tdType.textContent = spec.type || 'TEXT';
+        const tdDesc = document.createElement('td');
+        tdDesc.textContent = spec.desc || (origCol !== spec.target ? '已统一异构列名' : '—');
+        tr.append(tdOrig, tdTarget, tdType, tdDesc);
+        tb.append(tr);
+      }
+      mt.append(tb);
+      det.append(mt);
+      card.append(det);
+    }
+
+    body.append(card);
+  });
+
+  $('ingestDialog').showModal();
+}
+
+function summaryToPlainText(report) {
+  const s = report.summary || {};
+  const lines = [
+    `【${report.title}】（范围：${report.scope_label || '全库'}）`,
+    '',
+    `核心结论：${s.headline || ''}`,
+  ];
+  if (s.highlights?.length) {
+    lines.push('', '关键发现：');
+    s.highlights.forEach((h, i) => lines.push(`${i + 1}. ${h}`));
+  }
+  if (s.suggestions?.length) {
+    lines.push('', '关注与建议：');
+    s.suggestions.forEach((g, i) => lines.push(`${i + 1}. ${g}`));
+  }
+  return lines.join('\n');
+}
+
+function prependReportCard(report) {
+  const empty = $('emptyState');
+  if (empty) empty.remove();
+
+  const card = document.createElement('article');
+  card.className = 'report-card';
+
+  const header = document.createElement('div');
+  header.className = 'report-header';
+  const titleBox = document.createElement('div');
+  const titleEl = document.createElement('h3');
+  titleEl.className = 'report-title';
+  titleEl.textContent = report.title;
+
+  const metaEl = document.createElement('div');
+  metaEl.className = 'report-meta';
+  const badge = document.createElement('span');
+  badge.className = 'mode-badge';
+  badge.dataset.mode = report.mode;
+  badge.textContent = report.mode === 'deepseek' ? 'DeepSeek SQL + 总结' : '本地离线 SQL + 总结';
+
+  const infoSpan = document.createElement('span');
+  const tplNote = report.template_names?.length ? ` · 参照模板：${report.template_names.join('、')}` : '';
+  infoSpan.textContent = `${report.scope_label}${tplNote} · ${report.total_rows} 行 × ${report.columns.length} 列 · ${report.created_at}`;
+  metaEl.append(badge, infoSpan);
+  if (report.dedupe?.applied) {
+    const dBadge = document.createElement('span');
+    dBadge.className = 'mode-badge';
+    dBadge.textContent = report.dedupe.removed_duplicates
+      ? `按「${report.dedupe.key_col}」唯一去重（去除 ${report.dedupe.removed_duplicates} 行重复）`
+      : `「${report.dedupe.key_col}」唯一校验通过（0 重复）`;
+    metaEl.append(dBadge);
+  }
+  titleBox.append(titleEl, metaEl);
+
+  const exportRow = document.createElement('div');
+  exportRow.className = 'btn-row';
+  const xlsxBtn = document.createElement('button');
+  xlsxBtn.type = 'button';
+  xlsxBtn.className = 'primary sm';
+  xlsxBtn.textContent = '导出 Excel（含总结）';
+  xlsxBtn.addEventListener('click', () => {
+    window.location.href = `/api/export?id=${encodeURIComponent(report.report_id)}&format=xlsx`;
+  });
+  const csvBtn = document.createElement('button');
+  csvBtn.type = 'button';
+  csvBtn.className = 'sm';
+  csvBtn.textContent = '导出 CSV';
+  csvBtn.addEventListener('click', () => {
+    window.location.href = `/api/export?id=${encodeURIComponent(report.report_id)}&format=csv`;
+  });
+  exportRow.append(xlsxBtn, csvBtn);
+  header.append(titleBox, exportRow);
+  card.append(header);
+
+  const summary = report.summary || {};
+  const summaryBox = document.createElement('div');
+  summaryBox.className = 'summary-box';
+  const sumTop = document.createElement('div');
+  sumTop.className = 'summary-top';
+  const sumHeading = document.createElement('h3');
+  sumHeading.textContent = '数据分析总结';
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'sm';
+  copyBtn.textContent = '复制总结文字';
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(summaryToPlainText(report));
+      copyBtn.textContent = '已复制';
+      setTimeout(() => { copyBtn.textContent = '复制总结文字'; }, 1800);
+    } catch {
+      copyBtn.textContent = '复制失败';
+    }
+  });
+  sumTop.append(sumHeading, copyBtn);
+  summaryBox.append(sumTop);
+
+  if (summary.headline) {
+    const headline = document.createElement('p');
+    headline.className = 'summary-headline';
+    headline.textContent = summary.headline;
+    summaryBox.append(headline);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'summary-grid';
+  if (summary.highlights?.length) {
+    const block = document.createElement('div');
+    block.className = 'summary-block';
+    const h4 = document.createElement('h4');
+    h4.textContent = '关键发现';
+    const ul = document.createElement('ul');
+    for (const item of summary.highlights) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.append(li);
+    }
+    block.append(h4, ul);
+    grid.append(block);
+  }
+  if (summary.suggestions?.length) {
+    const block = document.createElement('div');
+    block.className = 'summary-block';
+    const h4 = document.createElement('h4');
+    h4.textContent = '关注与建议';
+    const ul = document.createElement('ul');
+    for (const item of summary.suggestions) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.append(li);
+    }
+    block.append(h4, ul);
+    grid.append(block);
+  }
+  if (grid.children.length) summaryBox.append(grid);
+  card.append(summaryBox);
+
+  if (report.truncated) {
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = `页面展示前 ${report.rows.length} 行（共 ${report.total_rows} 行），导出 Excel/CSV 可获取全部数据。`;
+    card.append(note);
+  }
+  card.append(buildResponsiveTable(report.columns, report.rows, report.title, true));
+
+  const details = document.createElement('details');
+  details.className = 'report-details';
+  const sumEl = document.createElement('summary');
+  sumEl.textContent = `查看口径说明与只读 SQL · 原始需求：「${report.prompt}」`;
+  const expP = document.createElement('p');
+  expP.textContent = report.explanation;
+  const pre = document.createElement('pre');
+  pre.className = 'code-block';
+  pre.textContent = report.sql;
+  details.append(sumEl, expP, pre);
+  card.append(details);
+
+  $('resultsFeed').prepend(card);
+}
+
+async function refreshScan() {
+  $('inboxStatus').textContent = '正在扫描 Data/ 中的 Excel/CSV…';
+  try {
+    const scan = await apiGet('/api/scan');
+    state.pending = scan.pending || [];
+    state.ingested = scan.ingested || [];
+    state.issues = scan.issues || [];
+    updateTopPills();
+    renderInbox();
+  } catch (err) {
+    $('inboxStatus').textContent = `扫描失败：${err.message}`;
+  }
+}
+
+async function refreshAll() {
+  const myConfigVer = state.configVersion;
+  const [status, dbData, batchesData, tplData] = await Promise.all([
+    apiGet('/api/status'),
+    apiGet('/api/db/tables'),
+    apiGet('/api/db/batches'),
+    apiGet('/api/templates'),
+  ]);
+  // Never let a stale /api/status overwrite a newer /api/config save
+  if (myConfigVer === state.configVersion) {
+    state.configured = status.configured;
+    state.model = status.model;
+    $('modelInput').value = state.model;
+  }
+  state.today = status.today;
+  state.dataDir = status.data_dir;
+  state.presets = status.presets || [];
+  state.dbTables = dbData.tables || [];
+  state.importDates = dbData.import_dates || [];
+  state.batches = batchesData.batches || [];
+  state.templates = tplData.templates || [];
+
+  updateTopPills();
+  renderDbTables();
+  renderBatches();
+  renderSuggestions(dbData.suggestions || []);
+  renderPresets();
+  renderTemplates();
+
+  // Scan Data/ asynchronously so large Excel parsing never delays or overwrites AI status
+  await refreshScan();
+}
+
+async function uploadFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const targetFolder = state.today || new Date().toISOString().slice(0, 10);
+  const errors = [];
+  let okCount = 0;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const mb = (file.size / 1024 / 1024).toFixed(2);
+    $('inboxStatus').textContent = `正在上传 (${i + 1}/${files.length}) ${file.name}（${mb} MB）到 Data/${targetFolder}…`;
+    try {
+      const url = `/api/upload?folder=${encodeURIComponent(targetFolder)}&filename=${encodeURIComponent(file.name)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: file,
+        signal: AbortSignal.timeout(300000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `上传失败 (${res.status})`);
+      okCount++;
+    } catch (err) {
+      errors.push(`${file.name}：${err.message}`);
+    }
+  }
+  $('inboxStatus').textContent = `已保存 ${okCount} 份文件，正在快速解析工作表结构…`;
+  await refreshAll();
+  if (errors.length) $('inboxStatus').textContent = `成功 ${okCount} 份，失败 ${errors.length} 份：${errors.join('；')}`;
+}
+
+// Tabs
+$('tabInbox').addEventListener('click', () => switchTab('inbox'));
+$('tabDb').addEventListener('click', () => switchTab('db'));
+
+// Sidebar actions
+$('scanBtn').addEventListener('click', () => refreshAll());
+$('refreshDbBtn').addEventListener('click', () => refreshAll());
+
+$('dedupeDbBtn').addEventListener('click', async () => {
+  const btn = $('dedupeDbBtn');
+  btn.disabled = true;
+  btn.textContent = '清理中…';
+  try {
+    const res = await apiPost('/api/db/dedupe', {});
+    await refreshAll();
+    if (res.total_removed > 0) {
+      const summary = (res.details || []).map(d => `${d.display_name}(-${d.removed}行)`).join('、');
+      setStatus($('analyzeStatus'), `已清理 ${res.tables_cleaned} 张库表，共去除 ${res.total_removed.toLocaleString('zh-CN')} 行重复数据：${summary}`);
+    } else {
+      setStatus($('analyzeStatus'), '检查完毕：当前数据库所有表均无重复记录。');
+    }
+  } catch (err) {
+    setStatus($('analyzeStatus'), err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '一键清理库内重复';
+  }
+});
+
+$('openFinderBtn').addEventListener('click', async () => {
+  try { await apiPost('/api/open-folder', { folder: '' }); }
+  catch (err) { setStatus($('analyzeStatus'), err.message, 'error'); }
+});
+
+$('newTodayBtn').addEventListener('click', async () => {
+  try {
+    const res = await apiPost('/api/folders', { name: state.today || undefined });
+    await apiPost('/api/open-folder', { folder: res.name });
+    await refreshAll();
+    setStatus($('analyzeStatus'), `已准备并打开今日目录 Data/${res.name}`);
+  } catch (err) {
+    setStatus($('analyzeStatus'), err.message, 'error');
+  }
+});
+
+$('chooseUploadBtn').addEventListener('click', () => $('fileUploadInput').click());
+$('fileUploadInput').addEventListener('change', async e => {
+  await uploadFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dropzone = $('uploadDropzone');
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', async e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer?.files?.length) await uploadFiles(e.dataTransfer.files);
+});
+
+$('selectAllPendingBtn').addEventListener('click', () => {
+  for (const p of state.pending) state.selectedKeys.add(p.sheet_key);
+  renderInbox();
+});
+$('clearSelectionBtn').addEventListener('click', () => {
+  state.selectedKeys.clear();
+  renderInbox();
+});
+
+// Plan Ingestion
+$('planIngestBtn').addEventListener('click', async () => {
+  const chosenKeys = [...state.selectedKeys].filter(k => state.pending.some(p => p.sheet_key === k));
+  if (!chosenKeys.length) return;
+  const btn = $('planIngestBtn');
+  btn.disabled = true;
+  btn.textContent = state.configured
+    ? `正在请 DeepSeek 分批识别 ${chosenKeys.length} 张表结构…`
+    : `正在生成 ${chosenKeys.length} 张表的入库映射方案…`;
+  try {
+    const res = await apiPost('/api/ingest/plan', {
+      sheet_keys: chosenKeys,
+      use_model: state.configured && $('useModelCheck').checked,
+    }, 300000);
+    openIngestPlanModal(res.plans, res.mode);
+  } catch (err) {
+    setStatus($('analyzeStatus'), err.message, 'error');
+  } finally {
+    renderInbox();
+  }
+});
+
+// Commit Ingestion
+$('ingestCommitForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('confirmIngestBtn');
+  btn.disabled = true;
+  setStatus($('ingestCommitStatus'), '正在清洗并写入本地 SQLite 结构化数据库…');
+  try {
+    const res = await apiPost('/api/ingest/commit', { plans: state.draftPlans });
+    $('ingestDialog').close();
+    await refreshAll();
+    switchTab('db');
+    const errNote = res.errors?.length ? `（部分跳过：${res.errors.join('；')}）` : '';
+    setStatus($('analyzeStatus'), `入库完成：成功沉淀 ${res.ingested_count} 张表单、共写入 ${res.total_rows_written} 行记录到结构化数据库。${errNote}`);
+  } catch (err) {
+    setStatus($('ingestCommitStatus'), err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+$('closeIngestX').addEventListener('click', () => $('ingestDialog').close());
+$('cancelIngestBtn').addEventListener('click', () => $('ingestDialog').close());
+
+// Reference Template Upload, Drag-Drop & Cmd+V Screenshot Paste
+$('chooseTemplateBtn').addEventListener('click', () => $('templateFileInput').click());
+$('templateFileInput').addEventListener('change', async e => {
+  await uploadTemplateFiles(e.target.files);
+  e.target.value = '';
+});
+
+const tplZone = $('templateDropzone');
+tplZone.addEventListener('dragover', e => { e.preventDefault(); tplZone.classList.add('dragover'); });
+tplZone.addEventListener('dragleave', () => tplZone.classList.remove('dragover'));
+tplZone.addEventListener('drop', async e => {
+  e.preventDefault();
+  tplZone.classList.remove('dragover');
+  if (e.dataTransfer?.files?.length) await uploadTemplateFiles(e.dataTransfer.files);
+});
+
+$('promptInput').addEventListener('paste', async e => {
+  const items = [...(e.clipboardData?.items || [])];
+  const imgFiles = [];
+  for (const item of items) {
+    if (item.kind === 'file' && item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) {
+        const ext = f.type.includes('jpeg') ? 'jpg' : 'png';
+        imgFiles.push(new File([f], `粘贴截图_${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.${ext}`, { type: f.type }));
+      }
+    }
+  }
+  if (imgFiles.length) {
+    e.preventDefault();
+    await uploadTemplateFiles(imgFiles);
+  }
+});
+
+// IME-safe Cmd/Ctrl + Enter
+$('promptInput').addEventListener('keydown', e => {
+  if (e.isComposing) return;
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    $('analyzeForm').requestSubmit();
+  }
+});
+$('promptInput').addEventListener('input', () => {
+  $('promptInput').setCustomValidity('');
+  if ($('analyzeStatus').dataset.tone === 'error') setStatus($('analyzeStatus'), '');
+});
+
+// Analyze against Structured SQLite DB
+$('analyzeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (state.busy) return;
+  const promptEl = $('promptInput');
+  const prompt = promptEl.value.trim();
+  const templateIds = [...state.activeTemplateIds];
+  if (!prompt && !templateIds.length) {
+    promptEl.setCustomValidity('请输入报表需求，或先导入/勾选至少一份参考模板或照片。');
+    promptEl.reportValidity();
+    promptEl.focus();
+    return;
+  }
+  state.busy = true;
+  $('generateBtn').disabled = true;
+  const useModel = state.configured && $('useModelCheck').checked;
+  setStatus(
+    $('analyzeStatus'),
+    useModel
+      ? (templateIds.length ? '正在对照参考模板格式，请 DeepSeek 编写只读 SQL 并生成总结…' : '正在请 DeepSeek 编写只读 SQL、本地执行并生成分析总结…')
+      : '正在按规则查询本地结构化数据库并生成统计总结…'
+  );
+
+  try {
+    const report = await apiPost('/api/analyze', {
+      prompt,
+      date_scope: $('dateScopeSelect').value,
+      unique_key: $('uniqueKeySelect').value,
+      use_model: useModel,
+      template_ids: templateIds,
+    });
+    prependReportCard(report);
+    setStatus($('analyzeStatus'), `已生成「${report.title}」（${report.total_rows} 行）。`);
+  } catch (err) {
+    const msg = err.name === 'TimeoutError' || err instanceof TypeError
+      ? '请求超时或本地后台已断开，请确认启动窗口仍在运行。'
+      : err.message;
+    setStatus($('analyzeStatus'), msg, 'error');
+  } finally {
+    state.busy = false;
+    $('generateBtn').disabled = false;
+  }
+});
+
+$('savePresetBtn').addEventListener('click', async () => {
+  const prompt = $('promptInput').value.trim();
+  if (!prompt) {
+    setStatus($('analyzeStatus'), '请先输入报表需求，再保存为常用模板。', 'error');
+    $('promptInput').focus();
+    return;
+  }
+  const name = window.prompt('给常用模板起个简短名称：', prompt.slice(0, 16))?.trim();
+  if (!name) return;
+  try {
+    const res = await apiPost('/api/presets', { action: 'save', name, prompt });
+    state.presets = res.presets;
+    renderPresets();
+    setStatus($('analyzeStatus'), `已保存常用模板「${name}」。`);
+  } catch (err) {
+    setStatus($('analyzeStatus'), err.message, 'error');
+  }
+});
+
+// Config Modal
+$('openConfigBtn').addEventListener('click', () => {
+  setStatus($('configStatus'), '');
+  $('apiKeyInput').value = '';
+  $('modelInput').value = state.model;
+  $('configDialog').showModal();
+});
+$('closeConfigX').addEventListener('click', () => $('configDialog').close());
+$('cancelConfigBtn').addEventListener('click', () => $('configDialog').close());
+$('toggleKeyBtn').addEventListener('click', () => {
+  const input = $('apiKeyInput');
+  const shown = input.type === 'text';
+  input.type = shown ? 'password' : 'text';
+  $('toggleKeyBtn').setAttribute('aria-pressed', String(!shown));
+  $('toggleKeyBtn').textContent = shown ? '显示' : '隐藏';
+});
+$('clearKeyBtn').addEventListener('click', async () => {
+  try {
+    const res = await apiPost('/api/config', { api_key: '', model: $('modelInput').value.trim() || 'deepseek-chat', remember: false });
+    state.configVersion++;
+    state.configured = res.configured;
+    state.model = res.model;
+    updateTopPills();
+    renderInbox();
+    $('configDialog').close();
+    setStatus($('analyzeStatus'), '已清空 API 密钥，当前为本地离线规则模式。');
+  } catch (err) {
+    setStatus($('configStatus'), err.message, 'error');
+  }
+});
+$('configForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const apiKey = $('apiKeyInput').value.trim();
+  const model = $('modelInput').value.trim() || 'deepseek-chat';
+  const remember = $('rememberKeyCheck').checked;
+  const payload = { model, remember };
+  if (apiKey) payload.api_key = apiKey;
+  else if (!state.configured) {
+    setStatus($('configStatus'), '请输入 DeepSeek API 密钥，或点取消使用离线模式。', 'error');
+    $('apiKeyInput').focus();
+    return;
+  }
+  try {
+    const res = await apiPost('/api/config', payload);
+    state.configVersion++;
+    state.configured = res.configured;
+    state.model = res.model;
+    updateTopPills();
+    renderInbox();
+    if (state.configured) $('useModelCheck').checked = true;
+    $('configDialog').close();
+    setStatus($('analyzeStatus'), `DeepSeek 已启用（模型：${state.model}）。`);
+  } catch (err) {
+    setStatus($('configStatus'), err.message, 'error');
+  }
+});
+
+// Preview Modal
+$('closePreviewX').addEventListener('click', () => $('previewDialog').close());
+$('closePreviewBtn').addEventListener('click', () => $('previewDialog').close());
+
+// Init
+refreshAll().then(() => {
+  if (!state.pending.length && state.dbTables.length) switchTab('db');
+  // First-run guidance: automatically prompt end-users to enter their own DeepSeek API Key once per session
+  if (!state.configured && !sessionStorage.getItem('promptedApiKey')) {
+    sessionStorage.setItem('promptedApiKey', '1');
+    setStatus($('configStatus'), '欢迎首次使用！请填入你自己的 DeepSeek API 密钥（也可点「取消」先体验离线模式）。');
+    $('configDialog').showModal();
+  }
+}).catch(err => {
+  $('aiPillText').textContent = '未连接本地后台';
+  setStatus($('analyzeStatus'), `初始化失败：${err.message}。请重新启动日报工作台。`, 'error');
+});
+</script>
+</body>
+</html>

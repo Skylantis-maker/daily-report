@@ -1,0 +1,49 @@
+name: Build Windows Installer (日报工作台-Setup.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies & PyInstaller
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Windows executable with PyInstaller
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm "windows-packaging\日报工作台.spec"
+
+      - name: Create Portable Windows ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path Output | Out-Null
+          Compress-Archive -Path "dist\日报工作台\*" -DestinationPath "Output\日报工作台-Windows绿色免安装版.zip" -Force
+
+      - name: Install Inno Setup & Build Setup.exe
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/OOutput" "windows-packaging\installer.iss"
+
+      - name: Upload Windows Installer & Portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-windows-installer
+          path: |
+            Output\日报工作台-Setup.exe
+            Output\日报工作台-Windows绿色免安装版.zip
