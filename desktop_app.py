@@ -10,6 +10,29 @@ import sys
 import threading
 import webbrowser
 
+
+def _ensure_safe_stdio() -> None:
+    """In PyInstaller windowed (console=False) mode on Windows, sys.stdout/stderr are None.
+    Redirect them to a writable log file (or os.devnull) so print() / http.server never crashes.
+    """
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    log_stream = None
+    try:
+        from pathlib import Path
+        log_dir = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "日报工作台"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_stream = open(log_dir / "workbench.log", "a", encoding="utf-8", buffering=1)
+    except Exception:
+        log_stream = open(os.devnull, "w", encoding="utf-8")
+    if sys.stdout is None:
+        sys.stdout = log_stream
+    if sys.stderr is None:
+        sys.stderr = log_stream
+
+
+_ensure_safe_stdio()
+
 import report_server as rs
 
 

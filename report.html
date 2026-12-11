@@ -1167,7 +1167,7 @@ dialog::backdrop {
           </div>
         </div>
 
-        <div id="inboxStatus" class="hint" role="status" aria-live="polite" style="margin-block-end:10px;">正在扫描 Data/ 文件夹…</div>
+        <div id="inboxStatus" class="status-banner" role="status" aria-live="polite" style="margin-block:0 10px;">正在扫描 Data/ 文件夹…</div>
 
         <button type="button" class="primary full" id="planIngestBtn" disabled style="margin-block-end:10px;">
           AI 识别并规划入库
@@ -2108,10 +2108,16 @@ async function uploadTemplateFiles(fileList) {
         : `正在解析参考文档「${fname}」的格式与表头…`
     );
     try {
+      let bodyBytes;
+      try {
+        bodyBytes = await file.arrayBuffer();
+      } catch {
+        throw new Error('浏览器无法读取该文件（可能正被 Excel/WPS 打开占用，请先关闭文件再上传）');
+      }
       const res = await fetch(`/api/templates/upload?filename=${encodeURIComponent(fname)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/octet-stream' },
-        body: file,
+        body: bodyBytes,
         signal: AbortSignal.timeout(120000),
       });
       const data = await res.json().catch(() => ({}));
@@ -2538,13 +2544,19 @@ async function uploadFiles(fileList) {
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const mb = (file.size / 1024 / 1024).toFixed(2);
-    $('inboxStatus').textContent = `正在上传 (${i + 1}/${files.length}) ${file.name}（${mb} MB）到 Data/${targetFolder}…`;
+    setStatus($('inboxStatus'), `正在上传 (${i + 1}/${files.length}) ${file.name}（${mb} MB）到 Data/${targetFolder}…`);
     try {
+      let bodyBytes;
+      try {
+        bodyBytes = await file.arrayBuffer();
+      } catch {
+        throw new Error('无法读取文件（若正在用 Excel/WPS 打开，请先关闭后再上传）');
+      }
       const url = `/api/upload?folder=${encodeURIComponent(targetFolder)}&filename=${encodeURIComponent(file.name)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/octet-stream' },
-        body: file,
+        body: bodyBytes,
         signal: AbortSignal.timeout(300000),
       });
       const data = await res.json().catch(() => ({}));
@@ -2554,9 +2566,15 @@ async function uploadFiles(fileList) {
       errors.push(`${file.name}：${err.message}`);
     }
   }
-  $('inboxStatus').textContent = `已保存 ${okCount} 份文件，正在快速解析工作表结构…`;
-  await refreshAll();
-  if (errors.length) $('inboxStatus').textContent = `成功 ${okCount} 份，失败 ${errors.length} 份：${errors.join('；')}`;
+  if (okCount > 0) {
+    setStatus($('inboxStatus'), `已保存 ${okCount} 份文件，正在快速解析工作表结构…`);
+    await refreshAll();
+  }
+  if (errors.length) {
+    setStatus($('inboxStatus'), `上传结果：成功 ${okCount} 份，失败 ${errors.length} 份 — ${errors.join('；')}`, 'error');
+  } else if (okCount > 0) {
+    setStatus($('inboxStatus'), `已成功上传 ${okCount} 份文件到 Data/${targetFolder}，请勾选后点击「规划入库」。`);
+  }
 }
 
 // Tabs
@@ -2618,6 +2636,8 @@ dropzone.addEventListener('drop', async e => {
   dropzone.classList.remove('dragover');
   if (e.dataTransfer?.files?.length) await uploadFiles(e.dataTransfer.files);
 });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
 
 $('selectAllPendingBtn').addEventListener('click', () => {
   for (const p of state.pending) state.selectedKeys.add(p.sheet_key);

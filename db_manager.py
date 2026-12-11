@@ -72,7 +72,7 @@ class StructuredDB:
         return conn
 
     def _connect_readonly(self) -> sqlite3.Connection:
-        uri = f"file:{self.db_path.as_posix()}?mode=ro"
+        uri = f"{self.db_path.as_uri()}?mode=ro"
         conn = sqlite3.connect(uri, uri=True, timeout=30)
         conn.row_factory = sqlite3.Row
         return conn

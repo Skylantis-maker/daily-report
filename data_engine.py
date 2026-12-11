@@ -6,6 +6,7 @@ import csv
 from datetime import date, datetime
 from io import BytesIO, StringIO
 import math
+import os
 from pathlib import Path
 import re
 from types import SimpleNamespace
@@ -210,9 +211,10 @@ def validate_folder_name(name: str) -> str:
 
 def resolve_folder_path(data_dir: Path, folder_name: str) -> Path:
     safe_name = validate_folder_name(folder_name)
+    data_dir.mkdir(parents=True, exist_ok=True)
     base = data_dir.resolve()
     target = (base / safe_name).resolve()
-    if target.parent != base:
+    if os.path.normcase(str(target.parent)) != os.path.normcase(str(base)):
         raise ValueError("非法文件夹路径。")
     return target
 
@@ -258,12 +260,14 @@ def ensure_folder(data_dir: Path, folder_name: str | None = None) -> dict[str, A
 
 def save_uploaded_file(data_dir: Path, folder_name: str, filename: str, data: bytes) -> dict[str, Any]:
     target_dir = resolve_folder_path(data_dir, folder_name)
-    if not target_dir.exists():
-        raise ValueError(f"文件夹 {folder_name} 不存在。")
-    safe_file = Path(filename or "").name.strip()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    raw_name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
+    safe_file = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", raw_name).strip(". ")
     if not safe_file or safe_file.startswith(".") or safe_file.startswith("~$"):
         raise ValueError("文件名无效。")
     suffix = Path(safe_file).suffix.lower()
+    if suffix == ".xls":
+        raise ValueError("暂不支持旧版 .xls 格式，请先在 Excel/WPS 中另存为 .xlsx 后上传。")
     if suffix not in SUPPORTED_EXTENSIONS:
         raise ValueError("仅支持上传 .xlsx、.csv 或 .tsv 文件。")
     if len(data) == 0:
@@ -271,7 +275,7 @@ def save_uploaded_file(data_dir: Path, folder_name: str, filename: str, data: by
     if len(data) > 150 * 1024 * 1024:
         raise ValueError("单个文件不能超过 150MB。")
     dest = (target_dir / safe_file).resolve()
-    if dest.parent != target_dir:
+    if os.path.normcase(str(dest.parent)) != os.path.normcase(str(target_dir)):
         raise ValueError("非法文件路径。")
     dest.write_bytes(data)
     return {"file_name": safe_file, "size": len(data), "folder": folder_name}

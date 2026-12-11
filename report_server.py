@@ -39,6 +39,17 @@ def get_resource_dir() -> Path:
     return Path(__file__).resolve().parent
 
 
+def _is_dir_writable(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / f".write_probe_{os.getpid()}"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except Exception:
+        return False
+
+
 def get_app_data_dir() -> Path:
     env_home = os.getenv("WORKBENCH_HOME", "").strip()
     if env_home:
@@ -46,10 +57,19 @@ def get_app_data_dir() -> Path:
         p.mkdir(parents=True, exist_ok=True)
         return p
     if getattr(sys, "frozen", False):
-        # Installed Windows/macOS apps store writable user data in Documents\日报工作台 (never inside Program Files)
-        p = (Path.home() / "Documents" / "日报工作台").resolve()
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+        # Prefer Documents\日报工作台; automatically fall back to %LOCALAPPDATA%\日报工作台\UserData
+        # if Windows Defender Controlled Folder Access or OneDrive blocks writing to Documents.
+        candidates = [Path.home() / "Documents" / "日报工作台"]
+        local_app = os.getenv("LOCALAPPDATA", "").strip()
+        if local_app:
+            candidates.append(Path(local_app) / "日报工作台" / "UserData")
+        candidates.append(Path.home() / "日报工作台_数据")
+        for cand in candidates:
+            if _is_dir_writable(cand):
+                return cand.resolve()
+        fallback = candidates[-1]
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback.resolve()
     return Path(__file__).resolve().parent
 
 
@@ -187,6 +207,8 @@ class WorkbenchServer(ThreadingHTTPServer):
         self.db = StructuredDB(db_path)
         self.origin = f"http://{server_address[0]}:{self.server_port}"
         self.host_header = f"{server_address[0]}:{self.server_port}"
+        self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
+        self.allowed_origins = {f"http://127.0.0.1:{self.server_port}", f"http://localhost:{self.server_port}"}
         self.lock = threading.Lock()
         self.reports: OrderedDict[str, dict] = OrderedDict()
         self.templates: dict[str, dict] = load_saved_templates()
@@ -261,18 +283,63 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _check_host(self) -> bool:
-        return self.headers.get("Host") == self.server.host_header
+        return (self.headers.get("Host") or "").strip().lower() in self.server.allowed_hosts
 
     def _check_origin(self) -> bool:
-        return self._check_host() and self.headers.get("Origin") == self.server.origin
+        if not self._check_host():
+            return False
+        origin = (self.headers.get("Origin") or "").strip().lower()
+        return origin in self.server.allowed_origins
+
+    def _read_body_bytes(self, max_bytes: int) -> bytes:
+        te = (self.headers.get("Transfer-Encoding") or "").lower()
+        if "chunked" in te:
+            chunks = []
+            total = 0
+            while True:
+                line = self.rfile.readline(64)
+                if not line:
+                    break
+                size_str = line.split(b";", 1)[0].strip()
+                if not size_str:
+                    continue
+                size = int(size_str, 16)
+                if size == 0:
+                    self.rfile.readline()
+                    break
+                total += size
+                if total > max_bytes:
+                    raise ValueError("上传文件超出最大大小限制。")
+                remaining = size
+                while remaining > 0:
+                    part = self.rfile.read(remaining)
+                    if not part:
+                        raise ValueError("上传连接中断，请重试。")
+                    chunks.append(part)
+                    remaining -= len(part)
+                self.rfile.readline()
+            data = b"".join(chunks)
+            if not data:
+                raise ValueError("上传内容为空。")
+            return data
+
+        length = int(self.headers.get("Content-Length", "0"))
+        if not 0 < length <= max_bytes:
+            raise ValueError("文件或请求大小超出允许范围。")
+        chunks = []
+        remaining = length
+        while remaining > 0:
+            part = self.rfile.read(min(remaining, 1024 * 1024))
+            if not part:
+                raise ValueError("上传连接中断，请重试。")
+            chunks.append(part)
+            remaining -= len(part)
+        return b"".join(chunks)
 
     def _read_json(self, max_bytes: int = 512 * 1024) -> dict:
         if self.headers.get_content_type() != "application/json":
             raise ValueError("请求格式必须为 application/json。")
-        length = int(self.headers.get("Content-Length", "0"))
-        if not 0 < length <= max_bytes:
-            raise ValueError("请求体大小超出允许范围。")
-        raw = self.rfile.read(length)
+        raw = self._read_body_bytes(max_bytes)
         payload = json.loads(raw.decode("utf-8"))
         if not isinstance(payload, dict):
             raise ValueError("JSON 请求体必须是对象。")
@@ -413,10 +480,7 @@ class Handler(BaseHTTPRequestHandler):
                     query = parse_qs(urlparse(self.path).query)
                     folder = (query.get("folder") or [date.today().isoformat()])[0].strip() or date.today().isoformat()
                     filename = (query.get("filename") or [""])[0]
-                    length = int(self.headers.get("Content-Length", "0"))
-                    if not 0 < length <= 150 * 1024 * 1024:
-                        raise ValueError("文件大小必须在 1 字节至 150MB 之间。")
-                    data = self.rfile.read(length)
+                    data = self._read_body_bytes(150 * 1024 * 1024)
                 ensure_folder(self.server.data_dir, folder)
                 info = save_uploaded_file(self.server.data_dir, folder, filename, data)
                 return self.respond(200, info)
@@ -585,10 +649,7 @@ class Handler(BaseHTTPRequestHandler):
                 ext = Path(filename).suffix.lower()
                 if ext not in ALL_TEMPLATE_EXTS:
                     raise ValueError("仅支持上传 Excel(.xlsx)、CSV/TSV、Word(.docx)、PDF(.pdf)、TXT/MD 或照片/截图(.png/.jpg/.webp/.heic)。")
-                length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 40 * 1024 * 1024:
-                    raise ValueError("参考模板文件大小须在 1 字节至 40MB 之间。")
-                raw = self.rfile.read(length)
+                raw = self._read_body_bytes(40 * 1024 * 1024)
                 tmp_path = Path(tempfile.mktemp(suffix=ext))
                 try:
                     tmp_path.write_bytes(raw)
